@@ -1,0 +1,13 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# All are optional: without them OpenBanner runs in guest mode.
+
+# Google Cloud console > APIs & Services > Credentials > OAuth client (Web application)
+# Redirect URI: http://localhost:5173/api/auth/google/callback
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# 32 random bytes, base64: openssl rand -base64 32
+TOKEN_ENCRYPTION_KEY=
+
+# Public origin of the deployment, e.g. https://openbanner.example.workers.dev
+APP_URL=

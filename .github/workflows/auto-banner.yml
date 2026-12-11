@@ -1,0 +1,55 @@
+# GitHub mode of the auto updater. On by default: it does nothing until your keys are
+# added as secrets. To stop it, disable this workflow on the Actions tab, or set the
+# repository variable OPENBANNER_AUTO=false. Setup guide: /setup on the OpenBanner site.
+name: Auto banner
+
+on:
+  schedule:
+    # Every 15 minutes, away from the busy top of the hour. GitHub may run these late.
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only render a preview, without contacting YouTube
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: auto-banner
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || vars.OPENBANNER_AUTO != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: updater/state.json
+          key: auto-banner-${{ github.run_id }}
+          restore-keys: auto-banner-
+      - run: npm run updater:run
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          YOUTUBE_DERIVED_METRICS_APPROVED: ${{ vars.YOUTUBE_DERIVED_METRICS_APPROVED || 'true' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('updater/state.json') != ''
+        with:
+          path: updater/state.json
+          key: auto-banner-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.dry_run
+        with:
+          name: banner-preview
+          path: updater/preview.png

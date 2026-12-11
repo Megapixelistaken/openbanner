@@ -1,0 +1,37 @@
+# Cloudflare mode, deployed from your own copy of the repository. The setup page starts this.
+# Needs the secrets UPDATER_CLOUDFLARE_API_TOKEN and the three GOOGLE_ ones (UPDATER_CLOUDFLARE_ACCOUNT_ID
+# only if the token can see more than one account).
+name: Deploy updater
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy-updater
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check that the banner renders
+        run: npm run updater:run
+        env:
+          DRY_RUN: 'true'
+      - name: Deploy the Worker and check it
+        run: node updater/deploy.mjs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.UPDATER_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.UPDATER_CLOUDFLARE_ACCOUNT_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          YOUTUBE_DERIVED_METRICS_APPROVED: ${{ vars.YOUTUBE_DERIVED_METRICS_APPROVED || 'true' }}

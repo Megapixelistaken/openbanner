@@ -1,0 +1,20 @@
+// Cloudflare mode of the auto updater: your own Worker, for your own channel.
+// Deploy from the repository root with `npm run updater:deploy`.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "openbanner-updater",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }],
+  "browser": { "binding": "BROWSER" },
+  "durable_objects": { "bindings": [{ "name": "UPDATER", "class_name": "Updater" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Updater"] }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "INTERVAL_SECONDS": "15",
+    // Progress bars and percentages. YouTube's derived metrics policy requires its approval
+    // for these; set to "false" if you want to stay within it without that approval.
+    "YOUTUBE_DERIVED_METRICS_APPROVED": "true"
+  },
+  "observability": { "enabled": true }
+}

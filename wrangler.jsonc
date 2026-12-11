@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openbanner",
+  "main": "src/worker/index.ts",
+  // Browser Run quick actions need 2026-03-24 or later.
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/overlay/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "openbanner", "database_id": "7a646a93-efb5-4029-a3de-0d9a10b43db2", "migrations_dir": "migrations" }
+  ],
+  // Renders banners for scheduled updates. Free plan: 10 browser minutes a day.
+  "browser": { "binding": "BROWSER" },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "7101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "7102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Optional: store uploaded images in R2 instead of D1.
+  // "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "openbanner-uploads" }],
+  "vars": {
+    // Set to "true" only after YouTube accepts the derived-metrics amendment for your project.
+    "YOUTUBE_DERIVED_METRICS_APPROVED": "false",
+    "YOUTUBE_DAILY_QUOTA": "9000"
+  },
+  "observability": { "enabled": true }
+}

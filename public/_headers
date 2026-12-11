@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://yt3.ggpht.com; font-src 'self' data:; connect-src 'self' data: blob: https://api.github.com https://oauth2.googleapis.com https://www.googleapis.com https://*.googleusercontent.com https://yt3.ggpht.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# Public OFL fonts. The server renderer loads them from a page with no origin, which needs CORS.
+/fonts/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800

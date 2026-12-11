@@ -1,0 +1,24 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "src/client/fonts.css"
+        ],
+        "createdAt": "2026-12-11T10:58:02.640Z",
+        "reason": "Agent: these faces are choices inside user banner designs; the interface uses Saira Condensed and Figtree"
+      }
+    ]
+  }
+}
